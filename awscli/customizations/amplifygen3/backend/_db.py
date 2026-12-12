@@ -63,7 +63,6 @@ from awscli.customizations.amplifygen3.exceptions import (
     ValidationError,
 )
 
-
 __all__ = [
     'CLOUD_PRIVILEGE_NOTE',
     'CloudDbTarget',
@@ -323,14 +322,14 @@ def _host_client(name, flag, env_var, explicit, minimum):
     return candidate
 
 
-def _resolve_client(name, explicit, session, out, pull):
+def _resolve_client(name, explicit, session, out, pull, has_flag=True):
     flag, env_var, minimum = _HOST_CLIENT_ARGS[name]
     host = _host_client(name, flag, env_var, explicit, minimum)
     if host is not None:
         return host
     return pg_container.container_client(
         name,
-        flag,
+        flag if has_flag else None,
         minimum,
         session,
         out=out,
@@ -348,13 +347,17 @@ def named_psql(explicit=None):
     return _host_client('psql', flag, env_var, explicit, minimum)
 
 
-def resolve_psql(explicit=None, session=None, out=None, pull=True):
+def resolve_psql(
+    explicit=None, session=None, out=None, pull=True, has_flag=True
+):
     """The psql to run: the host psql ``--psql`` or $AWS_AMPLIFY_PSQL_BIN
     names (a path), else psql in the local backend image (a
     :class:`amplifygen3.pg_container.ContainerClient`; None without ``pull``
     when no image is recorded). ``out`` and ``session`` are for the image
-    pull (:func:`amplifygen3.pg_container.container_client`)."""
-    return _resolve_client('psql', explicit, session, out, pull)
+    pull (:func:`amplifygen3.pg_container.container_client`). ``has_flag``
+    False is a command with no ``--psql`` (``deploy``): its hints name the
+    variable alone."""
+    return _resolve_client('psql', explicit, session, out, pull, has_flag)
 
 
 def resolve_pg_dump(explicit=None, session=None, out=None, pull=True):
@@ -646,7 +649,8 @@ class CloudDbTarget:
     Implements the target interface of
     :class:`amplifygen3.local.db._leaf.LocalDbTarget` (``run_sql_csv``,
     ``run_pg_dump``, ``interactive``, ``error``, ``status_hint``,
-    ``dump_error_hint``, ``db_command``, ``token_command``). ``psql`` /
+    ``dump_error_hint``, ``db_command``, ``token_command``, ``login``).
+    ``psql`` /
     ``pg_dump`` are the resolved clients (:func:`resolve_psql`: a host path
     or a container); a leaf resolves only the one it needs.
     """
@@ -675,6 +679,13 @@ class CloudDbTarget:
             self._caller = self._caller_arn()
             self._caller_arn = None
         return self._caller
+
+    @property
+    def login(self):
+        """The role the relay signs in as, the app's own login, whose default
+        privileges a dump keeps
+        (:func:`amplifygen3.dbexec_core.drop_backend_entries`)."""
+        return self.conn.get('username')
 
     @property
     def login_refused_hint(self):
