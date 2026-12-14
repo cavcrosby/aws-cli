@@ -105,7 +105,12 @@ did_throttling=0 # false
 counter=0
 for gh_tag in ${gh_tags}; do
     # version 2.33.12 is the starting/base version to build
-    if is_ge_version "${gh_tag}" "2.33.12"; then
+    if \
+        is_ge_version \
+            "${gh_tag}" \
+            "2.33.12" \
+            && [ "${gh_tag}" != "2.43.0-credsd-preview" ] \
+            && [ "${gh_tag}" != "2.44.0-credsd-preview" ]; then
         if ! \
             printf \
             "%s\n" \
