@@ -2,6 +2,22 @@
 CHANGELOG
 =========
 
+2.44.5
+======
+
+* bugfix:s3: Fixed a bug where `aws s3 cp`/`mv`/`sync` could silently exit 0 after an upload failed with an exception that lacked `response` attribute, fixes `#10743 <https://github.com/aws/aws-cli/issues/10743>`__
+* bugfix:``credentials``: Fix an ``AttributeError``, introduced in 2.44.0, when a successful service response contains a non-structured ``Error`` member, such as ``redshift-data describe-statement`` for a failed statement. Fixes `#11187 <https://github.com/aws/aws-cli/issues/11187>`__
+
+
+2.44.4
+======
+
+* api-change:``sagemaker``: Adds ClusterConfig to ComputeSpec in CreateAIRecommendationJob, so recommendations can be benchmarked on an existing SageMaker HyperPod cluster.
+* api-change:``cloudformation``: AWS CloudFormation ListStacks now returns AliasName in each StackSummary, so you can identify the alias associated with each stack directly from the list results.
+* api-change:``polly``: Added support for the new voices - Gergely (hu-HU), Kieran (en-GB), Lubomir (sk-SK), Maitane (eu-ES), Nick (en-GB), Sadie (en-GB), Spencer (en-GB) and Tereixa (gl-ES). They are available as a Generative voices only.
+* api-change:``coda``: This release removes the optional Message and StatusReason members from AWS IAM CODA delegation operations and responses. It also removes ExpiresAt from capability grant responses. Use the delegation's ExpiresAt instead.
+
+
 2.44.3
 ======
 
