@@ -10,7 +10,6 @@
 # distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF
 # ANY KIND, either express or implied. See the License for the specific
 # language governing permissions and limitations under the License.
-import functools
 import logging
 
 from botocore import (
@@ -893,8 +892,8 @@ class BaseClient:
         # configured auth scheme preference, use both to compute the
         # auth type. Otherwise, fallback to auth/auth_type resolution.
         if operation_model.auth and self.meta.config.auth_scheme_preference:
-            preferred_schemes = (
-                self.meta.config.auth_scheme_preference.split(',')
+            preferred_schemes = self.meta.config.auth_scheme_preference.split(
+                ','
             )
             auth_type = resolve_auth_scheme_preference(
                 preferred_schemes, operation_model.auth
@@ -967,9 +966,7 @@ class BaseClient:
         if http.status_code >= 300:
             error_code = parsed_response.get("Error", {}).get("Code")
             # Lookup is a cached dict access; only runs on error path.
-            error_shape = self._service_model.shape_for_error_code(
-                error_code
-            )
+            error_shape = self._service_model.shape_for_error_code(error_code)
             modeled_fields = {'Code', 'Message'}
             if error_shape:
                 modeled_fields |= set(error_shape.members.keys())

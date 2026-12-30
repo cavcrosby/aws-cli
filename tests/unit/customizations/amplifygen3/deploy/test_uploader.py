@@ -32,7 +32,6 @@ from awscli.customizations.amplifygen3.deploy.uploader import (
 from awscli.customizations.amplifygen3.exceptions import AmplifyError
 from awscli.testutils import skip_if_windows
 
-
 _UPLOAD_ID = 'upload-abc-123'
 _UPLOAD_URL = 'https://s3.example.com/presigned-put'
 
@@ -588,7 +587,7 @@ class TestAmplifyignore(unittest.TestCase):
         self.assertEqual(
             sorted(name for name, _ in uploader.archived), sorted(members)
         )
-        for name, path in uploader.archived:
+        for _name, path in uploader.archived:
             self.assertTrue(os.path.isfile(path), path)
 
     def test_gitignore_and_amplifyignore_both_apply(self):

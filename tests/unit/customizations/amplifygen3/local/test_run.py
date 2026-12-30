@@ -30,12 +30,10 @@ from awscli.argparser import ArgTableArgParser
 from awscli.customizations.amplifygen3 import _progress
 from awscli.customizations.amplifygen3 import framework as framework_mod
 from awscli.customizations.amplifygen3.error_category import (
-    CLI_ERROR,
     CUSTOMER_ERROR,
     SERVICE_ERROR,
 )
-from awscli.customizations.amplifygen3.local import _db
-from awscli.customizations.amplifygen3.local import _shared
+from awscli.customizations.amplifygen3.local import _db, _shared
 from awscli.customizations.amplifygen3.local import destroy as destroy_mod
 from awscli.customizations.amplifygen3.local import run as run_mod
 from awscli.customizations.amplifygen3.local import status as status_mod
@@ -43,7 +41,6 @@ from awscli.customizations.amplifygen3.local import stop as stop_mod
 from awscli.customizations.amplifygen3.local._auth_config import (
     default_auth_config,
     load_auth_config,
-    parse_auth_config_text,
     validate_auth_config,
 )
 from awscli.customizations.amplifygen3.local._output import (
@@ -60,11 +57,11 @@ from awscli.customizations.amplifygen3.output import (
     json_next_steps,
 )
 from tests.unit.customizations.amplifygen3.local import runtime_stderr
+from tests.unit.customizations.amplifygen3.local.fake_finch import FakeFinch
 from tests.unit.customizations.amplifygen3.local.signature_fixtures import (
     RELEASE_PROFILE,
 )
 from tests.unit.customizations.amplifygen3.local.test_output import _Terminal
-from tests.unit.customizations.amplifygen3.local.fake_finch import FakeFinch
 
 
 def _write_backend_auth(text):
@@ -4878,7 +4875,7 @@ class TestGuiHostFacts(_ChdirTmp):
         self.assertEqual(
             self._flag_values(argv, "--network"), ["amplify_demo_net"]
         )
-        (warning,) = [w for w in self.warnings if "Mailpit" in w]
+        (warning,) = (w for w in self.warnings if "Mailpit" in w)
         self.assertIn(
             "did not start (could not pull reg/amplify-local-mailpit: TLS timeout)",
             warning,
@@ -4894,7 +4891,7 @@ class TestGuiHostFacts(_ChdirTmp):
         argv = self._cold_boot(mailpit_pull_error=_REFUSED_PULL)
         # The backend still starts: Mailpit is a dev convenience.
         self.assertIn("AWS_AMPLIFY_APP_NAME=demo", argv)
-        (warning,) = [w for w in self.warnings if "Mailpit" in w]
+        (warning,) = (w for w in self.warnings if "Mailpit" in w)
         self.assertNotIn("local stop", warning)
         self.assertIn("refused the pull", warning)
         self.assertIn(

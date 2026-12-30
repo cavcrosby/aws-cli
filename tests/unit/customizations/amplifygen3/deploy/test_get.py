@@ -40,34 +40,34 @@ from awscli.customizations.amplifygen3.deploy.control import (
     rollout_wait,
 )
 from awscli.customizations.amplifygen3.deploy.get import (
+    _WATCH_BACKSTOP_SECONDS,
     DeploymentGetCommand,
     _active_deployment_id,
     _is_settled,
     _render_deployment_detail,
     _render_env_vars,
-    _ViewPainter,
-    _WATCH_BACKSTOP_SECONDS,
     _settled_note,
+    _ViewPainter,
 )
 from awscli.customizations.amplifygen3.error_category import (
     CUSTOMER_ERROR,
     SERVICE_ERROR,
 )
 from awscli.customizations.amplifygen3.exceptions import AmplifyError
-from awscli.customizations.amplifygen3.telemetry.error_classifier import (
-    Outcome,
-    classify_outcome,
-)
 from awscli.customizations.amplifygen3.exit_codes import (
     GENERAL_ERROR_RC,
     IN_PROGRESS_RC,
     SERVICE_NOT_FOUND_RC,
 )
-
-_PATCH_ROOT = 'awscli.customizations.amplifygen3.deploy.get'
+from awscli.customizations.amplifygen3.telemetry.error_classifier import (
+    Outcome,
+    classify_outcome,
+)
 from tests.unit.customizations.amplifygen3.local_tz import (
     utc_local_tz,
 )
+
+_PATCH_ROOT = 'awscli.customizations.amplifygen3.deploy.get'
 
 
 def _make_parsed_args(
@@ -490,7 +490,7 @@ class TestStatusReasonRows(unittest.TestCase):
     def test_reason_code_and_reason_follow_the_status(self):
         block = _render_deployment_detail(_FAILED_MIGRATION)
         lines = block.splitlines()
-        status = next(i for i, l in enumerate(lines) if 'Status:' in l)
+        status = next(i for i, line in enumerate(lines) if 'Status:' in line)
         self.assertEqual(
             lines[status + 1].split(),
             ['Reason', 'code:', 'MIGRATION_FAILED'],
@@ -515,7 +515,7 @@ class TestStatusReasonRows(unittest.TestCase):
             StatusReason='npm ERR! code 1\nnpm ERR! path /app',
         )
         lines = _render_deployment_detail(failed).splitlines()
-        reason = next(i for i, l in enumerate(lines) if 'Reason:' in l)
+        reason = next(i for i, line in enumerate(lines) if 'Reason:' in line)
         value_column = lines[reason].index('npm')
         self.assertEqual(lines[reason + 1].index('npm'), value_column)
         self.assertEqual(lines[reason + 1][:value_column].strip(), '')

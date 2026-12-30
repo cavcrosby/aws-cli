@@ -45,11 +45,10 @@ import jmespath
 
 from awscli.customizations.amplifygen3.env.create import EnvCreateCommand
 from awscli.customizations.amplifygen3.exceptions import (
+    AmplifyError,
+    AmplifyResourceNotFoundError,
     AuthError,
     ConfigError,
-    AmplifyError,
-    AmplifyResourceConflictError,
-    AmplifyResourceNotFoundError,
 )
 from awscli.customizations.amplifygen3.exit_codes import (
     CONFIGURATION_ERROR_RC,
@@ -187,7 +186,7 @@ def _run(
         ) as mock_api_cls,
         patch(
             'awscli.customizations.amplifygen3.env.create.validate_aws_credentials'
-        ) as mock_creds,
+        ),
         patch(
             'awscli.customizations.amplifygen3.env.create._resolve_app_or_exit'
         ) as mock_resolve,

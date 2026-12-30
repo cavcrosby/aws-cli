@@ -47,7 +47,7 @@ import sys
 import urllib.error
 import urllib.request
 from pathlib import Path
-from typing import List, NamedTuple, Optional
+from typing import NamedTuple, Optional
 from urllib.parse import unquote, urlparse
 
 try:
@@ -56,14 +56,14 @@ except ImportError:  # Windows
     termios = None
 
 from awscli.customizations.amplifygen3 import db_commands_core, dbexec_core
-from awscli.customizations.amplifygen3.local._dev_server import (
-    forwards_termination,
-)
 from awscli.customizations.amplifygen3.local._config import (
     LOCAL_STATUS_HINT,
     STACK_DB_PORT,
     load_config,
     project_name,
+)
+from awscli.customizations.amplifygen3.local._dev_server import (
+    forwards_termination,
 )
 from awscli.customizations.amplifygen3.local._runtime import (
     UnsupportedRuntimeError,
@@ -193,7 +193,7 @@ def _connection_from(body):
         body.get(k) for k in ("port", "user", "database", "password")
     )
     if not (
-        type(port) is int
+        type(port) is int  # noqa: E721 - exact int check rejects bool
         and 0 < port < 65536
         and all(isinstance(v, str) and v for v in (user, database, password))
     ):
@@ -236,7 +236,12 @@ def _recorded_gateway_port(local):
     except ValueError:  # a port that is not a number
         port = None
     port = port or local.get("port")
-    return port if type(port) is int and 0 < port < 65536 else None
+    return (
+        port
+        if type(port) is int  # noqa: E721 - exact int check rejects bool
+        and 0 < port < 65536
+        else None
+    )
 
 
 def admin_connection(config: dict):
@@ -389,7 +394,7 @@ class _Client(NamedTuple):
     that :func:`_interrupt` finds it by."""
 
     cli: str
-    argv: List[str]
+    argv: list[str]
     env: dict
     container: str
     tag: str
@@ -626,7 +631,7 @@ def run_sql_results(conn: StackConnection, sql: str) -> list:
 # --- pg_dump (db dump) -------------------------------------------------------
 
 
-def run_pg_dump(conn: StackConnection, dump_args: List[str]) -> str:
+def run_pg_dump(conn: StackConnection, dump_args: list[str]) -> str:
     """Run ``pg_dump`` (:func:`_client`) and return the dump text.
 
     The dump is captured and returned as a string; the leaf decides whether to

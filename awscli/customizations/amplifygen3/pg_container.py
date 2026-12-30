@@ -40,7 +40,8 @@ the container (:func:`host_file_command`).
 import os
 import re
 import types
-from typing import NamedTuple, Optional, Sequence
+from collections.abc import Sequence
+from typing import NamedTuple, Optional
 
 from awscli.customizations.amplifygen3.base import safe_stderr_write
 from awscli.customizations.amplifygen3.exceptions import (
@@ -48,8 +49,7 @@ from awscli.customizations.amplifygen3.exceptions import (
     InternalCLIError,
 )
 from awscli.customizations.amplifygen3.local import _db as local_db
-from awscli.customizations.amplifygen3.local import _image
-from awscli.customizations.amplifygen3.local import _runtime
+from awscli.customizations.amplifygen3.local import _image, _runtime
 
 __all__ = [
     'IMAGE_OVERRIDE_ENV',

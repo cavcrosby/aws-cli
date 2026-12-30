@@ -396,7 +396,7 @@ class _PatchContext:
 class TestHappyPathLocalSource(unittest.TestCase):
     def test_returns_zero_on_success(self):
         cmd, _ = _make_command()
-        with _PatchContext() as ctx:
+        with _PatchContext():
             result = cmd._deploy(_make_parsed_args(), _make_parsed_globals())
         self.assertEqual(result, 0)
 
@@ -560,7 +560,7 @@ class TestHappyPathLocalSource(unittest.TestCase):
         with _PatchContext(
             config_file_exists=True,
             config_data={'name': _APP, 'env': {'preview': {}}},
-        ) as ctx:
+        ):
             with (
                 patch('sys.stderr', new_callable=StringIO),
                 patch(
@@ -3008,7 +3008,7 @@ class TestKeyboardInterruptHandling(unittest.TestCase):
             ctx.mock_deployer.wait_for_deployment.side_effect = (
                 KeyboardInterrupt
             )
-            with patch('sys.stderr', new_callable=StringIO) as mock_stderr:
+            with patch('sys.stderr', new_callable=StringIO):
                 result = cmd._run_main(
                     _make_parsed_args(), _make_parsed_globals()
                 )
@@ -4114,8 +4114,8 @@ class TestFilterFlag(unittest.TestCase):
         )
         # The only app lookup was by the resolved name -- there is no
         # reverse "is apps/web already claimed?" query. This is the gap.
-        for call in ctx.mock_api.get_app.call_args_list:
-            self.assertEqual(call.args[0], _APP)
+        for get_app_call in ctx.mock_api.get_app.call_args_list:
+            self.assertEqual(get_app_call.args[0], _APP)
 
     def test_rejects_combination_with_prebuilt(self):
         """--filter and --prebuilt are mutually exclusive: prebuilt skips
@@ -6205,8 +6205,6 @@ class TestDeployNamesTheAgentSkill(unittest.TestCase):
         json.loads(stdout)
 
 
-
-
 _INJECTED_URL = 'https://abc123.data.amplify.aws'
 _INJECTED_DEPLOYMENT = {
     'DeploymentId': _DEPLOYMENT_ID,
@@ -6382,8 +6380,6 @@ class TestTagFlag(unittest.TestCase):
         self.assertIn("tag 'commit' has a character", str(caught.exception))
         ctx.mock_uploader_cls.assert_not_called()
         ctx.mock_api.create_deployment.assert_not_called()
-
-
 
 
 if __name__ == '__main__':

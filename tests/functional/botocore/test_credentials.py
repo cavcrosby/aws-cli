@@ -36,7 +36,6 @@ from botocore.credentials import (
     JSONFileCache,
     ProfileProviderBuilder,
     ReadOnlyCredentials,
-    SSOProvider,
     create_credential_resolver,
 )
 from botocore.exceptions import (
@@ -52,8 +51,8 @@ from dateutil.tz import tzlocal
 
 from tests import (
     BaseEnvVar,
-    ClientHTTPStubber,
     BaseSessionTest,
+    ClientHTTPStubber,
     IntegerRefresher,
     SessionHTTPStubber,
     StubbedSession,
@@ -1435,7 +1434,7 @@ class SSOSessionTest(BaseEnvVar):
                     "botocore.credentials.SharedCredentialProvider.load",
                     return_value=None,
                 ),
-                                patch(
+                patch(
                     "botocore.credentials.EnvProvider.load", return_value=None
                 ),
             ],

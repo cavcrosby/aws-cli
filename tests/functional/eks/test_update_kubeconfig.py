@@ -13,7 +13,6 @@
 import os
 import re
 import shutil
-import sys
 import tempfile
 
 from botocore.session import get_session
@@ -272,7 +271,7 @@ class TestUpdateKubeconfig(unittest.TestCase):
         environment = []
 
         with self.assertRaises(KubeconfigCorruptedError):
-            captured_output = self.assert_cmd_dry(passed, environment)
+            self.assert_cmd_dry(passed, environment)
 
     def test_write_new(self):
         configs = []

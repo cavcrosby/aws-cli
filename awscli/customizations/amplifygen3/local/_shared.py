@@ -37,7 +37,6 @@ import urllib.request
 from pathlib import Path
 
 from awscli.customizations.amplifygen3 import _progress
-from awscli.customizations.amplifygen3.output import NextStep
 from awscli.customizations.amplifygen3.local._auth_config import (
     auth_config_problems,
     auth_config_schema,
@@ -49,6 +48,14 @@ from awscli.customizations.amplifygen3.local._config import (
     CONFIG_FILENAME,
     project_name,
 )
+from awscli.customizations.amplifygen3.local._runtime import (
+    container_runtime,
+    ports_outlive_containers,
+    runtime_cli,
+    runtime_name,
+    runtime_path,
+)
+from awscli.customizations.amplifygen3.output import NextStep
 
 # The project's one config file. Its `backend.auth` is the local stack's auth
 # config, as it is the deployed backend's.
@@ -56,14 +63,6 @@ AMPLIFY_CONFIG_FILENAME = "amplify.jsonc"
 
 # Where customer-facing messages say the auth config lives.
 PROJECT_AUTH_CONFIG = "backend.auth in amplify.jsonc"
-
-from awscli.customizations.amplifygen3.local._runtime import (
-    container_runtime,
-    ports_outlive_containers,
-    runtime_path,
-    runtime_cli,
-    runtime_name,
-)
 
 # Docker label carrying the fingerprint of the config files a running container
 # was started with. Keyed per file so adding a second config file later does not

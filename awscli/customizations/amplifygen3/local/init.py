@@ -65,8 +65,6 @@ from os.path import exists
 from pathlib import Path
 from urllib.parse import urlparse
 
-from awscli.customizations.amplifygen3.local._base import LocalBaseCommand
-from awscli.customizations.amplifygen3.output import NextStep, agent_skill_tip
 from awscli.customizations.amplifygen3._progress import (
     Ticker,
     format_elapsed,
@@ -75,16 +73,19 @@ from awscli.customizations.amplifygen3._progress import (
 from awscli.customizations.amplifygen3.config import (
     AMPLIFY_BUILD_OUTPUT_GITIGNORE_ENTRY,
     AmplifyConfigWriter,
+    _strip_jsonc_comments,
     builds_to_amplify_directory,
     builds_with_adapter,
     default_env_config,
     ensure_gitignored,
-    _strip_jsonc_comments,
 )
 from awscli.customizations.amplifygen3.exceptions import ConfigError
 from awscli.customizations.amplifygen3.framework import (
     CONFIGURED_ADAPTERS,
     FRAMEWORK_MAP,
+    STATIC_BUILDS,
+    STATIC_SITE_BUILD,
+    STATIC_SITE_DIR,
     _get_deps,
     _package_json,
     adapter_install_commands,
@@ -95,9 +96,6 @@ from awscli.customizations.amplifygen3.framework import (
     get_default_build_config,
     get_fallback_build_config,
     get_static_build_config,
-    STATIC_BUILDS,
-    STATIC_SITE_BUILD,
-    STATIC_SITE_DIR,
     has_no_app,
     install_adapter_package,
     is_static_site,
@@ -110,19 +108,20 @@ from awscli.customizations.amplifygen3.local._auth_config import (
     default_auth_config,
     parse_auth_config_text,
 )
+from awscli.customizations.amplifygen3.local._base import LocalBaseCommand
+from awscli.customizations.amplifygen3.local._config import (
+    CONFIG_FILENAME,
+    load_config,
+)
 from awscli.customizations.amplifygen3.local._shared import (
     ensure_db_password,
     ensure_secrets_gitignored,
     local_stack_name,
     recorded_stack_name,
 )
-from awscli.customizations.amplifygen3.local._config import (
-    CONFIG_FILENAME,
-    load_config,
-)
 from awscli.customizations.amplifygen3.local.run import forget_frontend_port
 from awscli.customizations.amplifygen3.migration_core import MIGRATIONS_DIR
-
+from awscli.customizations.amplifygen3.output import NextStep, agent_skill_tip
 
 __all__ = ['LocalInitCommand']
 
@@ -380,7 +379,7 @@ def _format_entry(key, value):
     match."""
     rendered = json.dumps(value, indent=2)
     first, *rest = rendered.split('\n')
-    lines = ['  "%s": %s' % (key, first)]
+    lines = [f'  "{key}": {first}']
     lines += ['  ' + line for line in rest]
     return '\n'.join(lines)
 
@@ -390,7 +389,7 @@ def _comment_entry(key, value, hint):
     line, preceded by a one-line hint. Because the config reader strips
     comments before parsing, a commented block is inert -- it documents the
     config the current ``--type`` disabled without affecting parsing."""
-    out_lines = ['  // %s' % hint]
+    out_lines = [f'  // {hint}']
     for line in _format_entry(key, value).split('\n'):
         out_lines.append(
             '  // ' + line[2:] if line.startswith('  ') else '  // ' + line
@@ -456,7 +455,9 @@ def _render_amplify_jsonc(
 # The top-level blocks init writes as commented-out records and can restore on a
 # re-enable. name/env are always active, so only deploy/backend are recoverable.
 _RECOVERABLE_KEYS = ('deploy', 'backend')
-_COMMENTED_KEY_RE = re.compile(r'^"(%s)"\s*:' % '|'.join(_RECOVERABLE_KEYS))
+_COMMENTED_KEY_RE = re.compile(
+    r'^"({})"\s*:'.format('|'.join(_RECOVERABLE_KEYS))
+)
 
 
 def _brace_delta(text):
